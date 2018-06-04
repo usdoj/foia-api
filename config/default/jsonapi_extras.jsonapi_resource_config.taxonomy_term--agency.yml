@@ -1,7 +1,9 @@
 uuid: 7ea90805-259b-4b12-8956-f03eadbbe158
 langcode: en
 status: true
-dependencies: {  }
+dependencies:
+  config:
+    - taxonomy.vocabulary.agency
 id: taxonomy_term--agency
 disabled: false
 path: agency
@@ -67,16 +69,16 @@ resourceFields:
     publicName: default_langcode
     enhancer:
       id: ''
+  metatag:
+    fieldName: metatag
+    publicName: metatag
+    enhancer:
+      id: ''
+    disabled: false
   path:
     disabled: true
     fieldName: path
     publicName: path
-    enhancer:
-      id: ''
-  Metatags:
-    disabled: true
-    fieldName: Metatags
-    publicName: Metatags
     enhancer:
       id: ''
   field_agency_abbreviation:
@@ -85,15 +87,15 @@ resourceFields:
     enhancer:
       id: ''
     disabled: false
+  field_agency_category:
+    fieldName: field_agency_category
+    publicName: category
+    enhancer:
+      id: ''
+    disabled: false
   field_agency_seal:
     disabled: true
     fieldName: field_agency_seal
     publicName: field_agency_seal
-    enhancer:
-      id: ''
-  field_usa_id:
-    disabled: true
-    fieldName: field_usa_id
-    publicName: field_usa_id
     enhancer:
       id: ''
