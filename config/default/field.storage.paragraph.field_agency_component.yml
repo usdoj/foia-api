@@ -1,9 +1,8 @@
-uuid: 92403c9f-50d8-423f-8265-326e40000fb6
+uuid: c0b0db84-0fee-4d6c-b9fe-b27ece3effa5
 langcode: en
 status: true
 dependencies:
   module:
-    - entity_reference_revisions
     - field_permissions
     - node
     - paragraphs
@@ -13,10 +12,10 @@ third_party_settings:
 id: paragraph.field_agency_component
 field_name: field_agency_component
 entity_type: paragraph
-type: entity_reference_revisions
+type: entity_reference
 settings:
   target_type: node
-module: entity_reference_revisions
+module: core
 locked: false
 cardinality: 1
 translatable: true
