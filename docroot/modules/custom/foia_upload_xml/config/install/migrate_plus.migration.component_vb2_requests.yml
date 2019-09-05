@@ -1,31 +1,7 @@
-id: component_requests_va
+id: component_vb2_requests
 label: 'Map internal identifiers for processed requests to Agency Component node IDs.'
 migration_group: foia_component_data_mapping
 migration_tags:
   - Content
 source:
-  item_selector: '/iepd:FoiaAnnualReport/foia:ProcessedRequestSection/foia:ProcessingStatisticsOrganizationAssociation'
-  fields:
-    -
-      name: report_year
-      label: 'Fiscal year for the current report'
-      selector: '/iepd:FoiaAnnualReport/foia:DocumentFiscalYearDate'
-    -
-      name: agency
-      label: 'Standard abbreviation of the agency submitting the report'
-      selector: '/iepd:FoiaAnnualReport/nc:Organization/nc:OrganizationAbbreviationText'
-    -
-      name: identifier
-      label: 'Identifier used in this section of the XML report'
-      selector: 'foia:ComponentDataReference/@s:ref'
-    -
-      name: component
-      label: 'Internal index of the agency component'
-      selector: 'nc:OrganizationReference/@s:ref'
-  ids:
-    report_year:
-      type: integer
-    agency:
-      type: string
-    identifier:
-      type: string
+  item_selector: '/iepd:FoiaAnnualReport/foia:RequestDenialOtherReasonSection/foia:OtherDenialReasonOrganizationAssociation'
