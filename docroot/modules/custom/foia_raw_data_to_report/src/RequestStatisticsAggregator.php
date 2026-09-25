@@ -21,7 +21,8 @@ final class RequestStatisticsAggregator {
    * Returns component counters and agency totals without retaining CSV rows.
    *
    * @param array $sources
-   *   Component/file pairs, each with component_id and uri keys.
+   *   Component/file pairs with component_id and uri keys, plus an optional
+   *   component_label for error messages.
    * @param int $fiscal_year
    *   The validated report year.
    *
@@ -53,9 +54,15 @@ final class RequestStatisticsAggregator {
             $header = FALSE;
             continue;
           }
-          // Every data row counts, including consultations and rows without E.
-          $context = sprintf('Component %s, CSV %s, record %d', $source['component_id'], basename($source['uri']), $record);
-          $received = $this->calendarDate(trim($columns[8]), $context . ', Column I (Date Initially Received)');
+          // Initial request statistics require a receipt date in Column I.
+          // Skip appeal-only rows and any other rows without that date before
+          // counting completions or pending requests for either XML section.
+          $received_text = trim($columns[8]);
+          if ($received_text === '') {
+            continue;
+          }
+          $context = sprintf('Component %s, CSV %s, record %d', $source['component_label'] ?? $source['component_id'], basename($source['uri']), $record);
+          $received = $this->calendarDate($received_text, $context . ', Column I (Date Initially Received)');
           if ($received < $start) {
             $counts['pending_start']++;
           }
