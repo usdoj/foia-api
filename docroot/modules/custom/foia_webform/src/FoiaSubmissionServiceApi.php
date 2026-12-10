@@ -311,6 +311,7 @@ class FoiaSubmissionServiceApi implements FoiaSubmissionServiceInterface {
   protected function postToEndpoint($endpointUrl, array $submissionValues, $secretToken = '') {
     if ($secretToken) {
       return $this->httpClient->post($endpointUrl, [
+        'allow_redirects' => FALSE,
         'json' => $submissionValues,
         'headers' => [
           'FOIA-API-SECRET' => $secretToken,
