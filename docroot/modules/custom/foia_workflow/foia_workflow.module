@@ -24,7 +24,13 @@ function foia_workflow_node_access(NodeInterface $node, $op, AccountInterface $a
   ]);
   $is_agency_admin = (bool) in_array('agency_administrator', $account->getRoles());
   $is_agency_manager = (bool) in_array('agency_manager', $account->getRoles());
-  $is_same_agency_as_report = (bool) ($node->get('field_agency')->target_id == User::load($user)->get('field_agency')->target_id);
+  $current_user_agency = User::load($user)->get('field_agency')->target_id;
+  $is_same_agency_as_author = (bool) (
+    $node->getOwner()->get('field_agency')->target_id == $current_user_agency
+  );
+  $is_same_agency_as_report = $node->hasField('field_agency')
+    ? (bool) ($node->get('field_agency')->target_id == $current_user_agency)
+    : $is_same_agency_as_author;
   $is_draft = (bool) (bool) ($workflow_state == 'draft');
   $is_not_author = (bool) ($author != $user);
   // Do not allow Agency Administrators to edit draft Annual/Quarterly Reports.
