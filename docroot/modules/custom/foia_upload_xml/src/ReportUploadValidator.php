@@ -8,6 +8,8 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\TypedData\Exception\MissingDataException;
 use Drupal\file\FileInterface;
 use Drupal\node\Entity\Node;
+use Drupal\taxonomy\Entity\Term;
+use Drupal\user\Entity\User;
 
 /**
  * Validates that an uploaded report can overwrite existing report data.
@@ -57,10 +59,36 @@ class ReportUploadValidator {
   public function validate(FileInterface $file, FormStateInterface $form_state) {
     $file_data = $this->foiaUploadXmlReportParser->parse($file);
     $report_year = isset($file_data['report_year']) && !empty($file_data['report_year']) ? (int) $file_data['report_year'] : (int) date('Y');
+    $user = User::load(\Drupal::currentUser()->id());
 
     if (!$file_data['agency_tid']) {
       $form_state->setErrorByName('submit', \Drupal::translation()
         ->translate("The agency or component abbreviation in the XML does not match the abbreviation in FOIA.gov. Please ensure the agency and component abbreviations match those listed in FOIA.gov. If you are still having trouble, please contact OIP."));
+    }
+    else {
+      $user_agency_abbreviation = $user->get('field_agency')
+        ->entity
+        ->get('field_agency_abbreviation')
+        ->value;
+
+      $xml_agency_abbreviation = Term::load($file_data['agency_tid'])
+        ->get('field_agency_abbreviation')
+        ->value;
+
+      if (strcasecmp($user_agency_abbreviation, $xml_agency_abbreviation) !== 0) {
+        $form_state->setErrorByName('submit', \Drupal::translation()
+          ->translate('You may only upload reports for your assigned agency.'));
+      }
+    }
+
+    $report_nid = $this->getReport($file_data['agency_tid'], $report_year);
+    if ($report_nid) {
+      $report = Node::load($report_nid);
+
+      if (!$report->access('update', $user)) {
+        $form_state->setErrorByName('submit', \Drupal::translation()
+          ->translate('You do not have permission to update the existing report.'));
+      }
     }
 
     if ($this->agencyReportYearIsLocked($file_data['agency_tid'], $report_year)) {
