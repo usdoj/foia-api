@@ -66,11 +66,14 @@ class ReportUploadValidator {
         ->translate("The agency or component abbreviation in the XML does not match the abbreviation in FOIA.gov. Please ensure the agency and component abbreviations match those listed in FOIA.gov. If you are still having trouble, please contact OIP."));
     }
     else {
-      $user_agency_abbreviation = $user->get('field_agency')
-        ->entity
-        ->get('field_agency_abbreviation')
-        ->value;
+      $agency_term = $user->get('field_agency')->entity;
+      if (!$agency_term) {
+        $form_state->setErrorByName('submit', \Drupal::translation()
+          ->translate('Your user account is not associated with an agency.'));
+        return;
+      }
 
+      $user_agency_abbreviation = $agency_term->get('field_agency_abbreviation')->value;
       $xml_agency_abbreviation = Term::load($file_data['agency_tid'])
         ->get('field_agency_abbreviation')
         ->value;
