@@ -60,6 +60,7 @@ class ReportUploadValidator {
     $file_data = $this->foiaUploadXmlReportParser->parse($file);
     $report_year = isset($file_data['report_year']) && !empty($file_data['report_year']) ? (int) $file_data['report_year'] : (int) date('Y');
     $user = User::load(\Drupal::currentUser()->id());
+    $is_admin = $user->hasRole('administrator');
 
     if (!$file_data['agency_tid']) {
       $form_state->setErrorByName('submit', \Drupal::translation()
@@ -67,20 +68,22 @@ class ReportUploadValidator {
     }
     else {
       $agency_term = $user->get('field_agency')->entity;
-      if (!$agency_term) {
+      if (!$is_admin && !$agency_term) {
         $form_state->setErrorByName('submit', \Drupal::translation()
           ->translate('Your user account is not associated with an agency.'));
         return;
       }
 
-      $user_agency_abbreviation = $agency_term->get('field_agency_abbreviation')->value;
-      $xml_agency_abbreviation = Term::load($file_data['agency_tid'])
-        ->get('field_agency_abbreviation')
-        ->value;
+      if ($agency_term && !$is_admin) {
+        $user_agency_abbreviation = $agency_term->get('field_agency_abbreviation')->value;
+        $xml_agency_abbreviation = Term::load($file_data['agency_tid'])
+          ->get('field_agency_abbreviation')
+          ->value;
 
-      if (strcasecmp($user_agency_abbreviation, $xml_agency_abbreviation) !== 0) {
-        $form_state->setErrorByName('submit', \Drupal::translation()
-          ->translate('You may only upload reports for your assigned agency.'));
+        if (strcasecmp($user_agency_abbreviation, $xml_agency_abbreviation) !== 0) {
+          $form_state->setErrorByName('submit', \Drupal::translation()
+            ->translate('You may only upload reports for your assigned agency.'));
+        }
       }
     }
 
