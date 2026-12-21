@@ -28,14 +28,14 @@ class StatuteAggregatorTest extends UnitTestCase {
         ['1,77', 'Custom statute', 'Second withheld', 'Second citation'],
         ['7,77', 'Different statute', 'Different withheld', 'Different citation'],
         [
-          '1,1,77,77', '"Custom statute","Different statute"',
-          '"Third, withheld","Different withheld"',
-          '"Third ""quoted"" citation","Different citation"',
+          '1,1,77,77', '{Custom statute},{Different statute}',
+          '{Third, withheld},{Different withheld}',
+          '{ Third "quoted" citation } , {Different citation}',
         ],
         [
-          '77,77', '"Custom statute","Custom statute"',
-          '"Custom withheld","Custom withheld"',
-          '"Custom citation","Custom citation"',
+          '77,77', '{Custom statute},{Custom statute}',
+          '{Custom withheld},{Custom withheld}',
+          '{Custom citation},{Custom citation}',
         ],
       ] as $values) {
         $row = array_fill(0, 29, '');
