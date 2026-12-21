@@ -3,20 +3,21 @@
 namespace Drupal\foia_raw_data_to_report;
 
 /**
- * Parses double-quoted lists inside an already decoded request CSV cell.
+ * Parses brace-delimited lists inside an already decoded request CSV cell.
  */
 final class OtherStatuteValues {
 
   /**
-   * Returns trimmed values, or NULL for a malformed quoted list.
+   * Returns trimmed values, or NULL for a malformed list.
    *
-   * Embedded double quotes use CSV escaping (two consecutive double quotes).
+   * Commas and double quotes inside braces are literal text.
    */
   public static function parse(string $value): ?array {
-    if (!preg_match('/^\s*"(?:[^"]|"")*"\s*(?:,\s*"(?:[^"]|"")*"\s*)*$/s', $value)) {
+    if (!preg_match('/\A\s*\{[^{}]*\}(?:\s*,\s*\{[^{}]*\})*\s*\z/', $value)) {
       return NULL;
     }
-    return array_map('trim', str_getcsv(trim($value), ',', '"', ''));
+    preg_match_all('/\{([^{}]*)\}/', $value, $matches);
+    return array_map('trim', $matches[1]);
   }
 
 }

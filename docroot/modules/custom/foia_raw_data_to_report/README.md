@@ -152,11 +152,12 @@ header; its names are not validated. Data records currently require:
   three must be blank. A nonblank E also requires a standalone `3` in P's
   comma-separated exemptions. Consultation rows must leave E blank.
   Repeated `77` IDs require F, G, and H to each contain exactly one
-  double-quoted, comma-separated value per occurrence, paired in order.
-  For example, E `77,77` pairs with F `"Statute A","Statute B"`.
-  Commas inside quoted values are preserved; embedded quotes are doubled.
-  These lists are cell contents; the enclosing CSV must also escape them.
-  Quoted multi-value lists in any of F-H are invalid unless E repeats `77`.
+  value in curly braces per occurrence, paired in order and separated by commas.
+  For example, E `12,77,77` pairs with F `{Statute A}, {Statute "B", amended}`.
+  Spaces inside the braces and around separators are optional. Commas and
+  double quotes inside braces are literal. Values cannot contain braces.
+  These examples show cell contents. Standard CSV escaping still applies
+  when saving the file. A single 77 uses plain text in F–H.
 - **F (Other Exemption 3 Statutes):** when nonblank, requires code 77 in E.
 - **G (Information Withheld):** when nonblank, requires code 77 in E and data in F.
 - **H (Case Citation):** when nonblank, requires code 77 in E and data in F and G.
@@ -319,7 +320,7 @@ Codes 1-76 use only the embedded details and are grouped by numeric ID. Code
 77 uses the trimmed Other Statute description in F; different descriptions
 produce separate entries. Repeated descriptions share an entry and each
 occurrence increments its usage count, including within one request. When 77
-is repeated, F-H are decoded as quoted lists and paired by position.
+is repeated, F-H are decoded as brace-delimited lists and paired by position.
 Only code 77 reads Information Withheld from G and
 Case Citation from H, retaining distinct nonblank values joined with newlines.
 Withheld text populates `foia:ReliedUponStatuteInformationWithheldText`; citations

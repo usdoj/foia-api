@@ -170,7 +170,7 @@ final class CsvValidator {
             foreach ([5, 6, 7] as $index) {
               $values = OtherStatuteValues::parse($columns[$index]);
               if ($values === NULL || count($values) !== $other_count || in_array('', $values, TRUE)) {
-                $errors[] = sprintf('CSV record %d: Column E ( Exemption 3 Statutes ) has multiple instances of `77`, which requires multiple quoted, comma separated values in Columns F, G, and H, such as "test 1", "test 2", "test 3"', $record);
+                $errors[] = sprintf('CSV record %d: For each 77 in Column E, enter one value in curly braces in each of Columns F, G, and H. Separate values with commas, for example {First}, {Second}.', $record);
                 break;
               }
             }
@@ -196,7 +196,7 @@ final class CsvValidator {
           }
         }
 
-        // Quoted lists in F-H require repeated code 77, even when E is blank.
+        // Lists in F-H require repeated code 77, even when E is blank.
         if ($other_count < 2) {
           foreach ([5, 6, 7] as $index) {
             $values = OtherStatuteValues::parse($columns[$index]);
